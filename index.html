@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luca | Portfolio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Space+Grotesk:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  :root { --color-red: #e63946; --color-pink: #ff6b9d; --color-blue: #4a90e2; --color-gold: #c9a96e; --color-silver: #b8c5d6; --color-green: #8bc34a; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Noto Sans SC', 'Space Grotesk', sans-serif; background: #050505; color: #f5f5f5; overflow-x: hidden; }
+  .font-display { font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif; }
+  .font-art { font-family: 'Playfair Display', 'Noto Sans SC', serif; }
+  html { scroll-behavior: smooth; }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: #050505; }
+  ::-webkit-scrollbar-thumb { background: #222; border-radius: 3px; }
+  #particle-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .grain::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.03; pointer-events: none; z-index: 9999; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E"); }
+  .hero-name { font-size: clamp(4rem, 12vw, 10rem); line-height: 1; letter-spacing: -0.02em; font-style: italic; background: linear-gradient(135deg, #fff 0%, #aaa 50%, #e63946 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; position: relative; }
+  .hero-name::after { content: "I'm Luca"; position: absolute; top: 3px; left: 3px; z-index: -1; background: linear-gradient(135deg, rgba(230,57,70,0.3), rgba(74,144,226,0.3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: blur(12px); }
+  .hero-subtitle { font-size: clamp(0.7rem, 1.2vw, 1rem); letter-spacing: 0.5em; color: #555; text-transform: uppercase; }
+  .cursor-glow { position: fixed; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(230,57,70,0.12) 0%, transparent 70%); pointer-events: none; z-index: 1; transform: translate(-50%,-50%); transition: left 0.1s, top 0.1s; mix-blend-mode: screen; }
+  .section-title { font-size: clamp(1.8rem, 4vw, 3.5rem); letter-spacing: -0.02em; line-height: 1.1; }
+  .section-number { font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem; color: #444; letter-spacing: 0.15em; }
+  .masonry-grid { column-count: 3; column-gap: 1rem; }
+  @media (max-width: 1024px) { .masonry-grid { column-count: 2; } }
+  @media (max-width: 640px) { .masonry-grid { column-count: 1; } }
+  .masonry-grid-large { column-count: 1; column-gap: 2rem; }
+  @media (max-width: 768px) { .masonry-grid-large { column-count: 1; } }
+  .masonry-grid-large .masonry-item { margin-bottom: 2rem; }
+  .masonry-grid-small { column-count: 4; column-gap: 0.8rem; }
+  @media (max-width: 1024px) { .masonry-grid-small { column-count: 3; } }
+  @media (max-width: 768px) { .masonry-grid-small { column-count: 2; } }
+  @media (max-width: 480px) { .masonry-grid-small { column-count: 1; } }
+  .masonry-grid-small .masonry-item { margin-bottom: 0.8rem; }
+  .masonry-item { break-inside: avoid; margin-bottom: 1rem; position: relative; overflow: hidden; border-radius: 6px; background: #0a0a0a; cursor: pointer; transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94), box-shadow 0.5s ease; }
+  .masonry-item:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 16px 50px rgba(0,0,0,0.5); }
+  .masonry-item img { width: 100%; height: auto; display: block; transition: transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94), opacity 0.5s ease; opacity: 0; }
+  .masonry-item img.loaded { opacity: 1; }
+  .masonry-item:hover img { transform: scale(1.04); }
+  .masonry-item::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 60%); opacity: 0; transition: opacity 0.4s ease; }
+  .masonry-item:hover::after { opacity: 1; }
+  .series-card { border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 2rem; background: rgba(255,255,255,0.01); transition: border-color 0.4s, background 0.4s; }
+  .series-card:hover { border-color: rgba(255,255,255,0.12); background: rgba(255,255,255,0.03); }
+  .series-card-red:hover { border-color: rgba(230,57,70,0.3); }
+  .series-card-silver:hover { border-color: rgba(184,197,214,0.3); }
+  .series-card-gold:hover { border-color: rgba(201,169,110,0.3); }
+  .series-card-green:hover { border-color: rgba(139,195,74,0.3); }
+  .accent-line { height: 2px; width: 40px; border-radius: 1px; }
+  .accent-red { background: var(--color-red); }
+  .accent-pink { background: var(--color-pink); }
+  .accent-blue { background: var(--color-blue); }
+  .accent-gold { background: var(--color-gold); }
+  .accent-silver { background: var(--color-silver); }
+  .accent-green { background: var(--color-green); }
+  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.96); z-index: 10000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+  .lightbox.active { opacity: 1; pointer-events: all; }
+  .lightbox img { max-width: 92vw; max-height: 92vh; object-fit: contain; border-radius: 4px; transform: scale(0.92); transition: transform 0.4s ease; }
+  .lightbox.active img { transform: scale(1); }
+  .lightbox-close { position: absolute; top: 24px; right: 24px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); color: #fff; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+  .lightbox-close:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.25); }
+  .nav-link { position: relative; color: #666; transition: color 0.3s; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .nav-link:hover, .nav-link.active { color: #fff; }
+  .nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: #fff; transition: width 0.3s; }
+  .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+  .fade-in { opacity: 0; transform: translateY(40px); transition: opacity 1s cubic-bezier(0.23,1,0.32,1), transform 1s cubic-bezier(0.23,1,0.32,1); }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+  .tag { display: inline-block; padding: 5px 16px; border-radius: 100px; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.08em; border: 1px solid rgba(255,255,255,0.1); color: #888; background: rgba(255,255,255,0.02); transition: all 0.3s; }
+  .tag:hover { border-color: rgba(255,255,255,0.25); color: #ccc; background: rgba(255,255,255,0.05); }
+  .magnetic-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 14px 36px; background: #fff; color: #000; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.05em; border-radius: 100px; cursor: pointer; transition: transform 0.3s cubic-bezier(0.23,1,0.32,1), box-shadow 0.3s; border: none; }
+  .magnetic-btn:hover { box-shadow: 0 10px 40px rgba(255,255,255,0.15); }
+  @keyframes scrollPulse { 0%,100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(8px); } }
+  .scroll-indicator { animation: scrollPulse 2s ease-in-out infinite; }
+</style>
+</head>
+<body class="grain">
+<canvas id="particle-canvas"></canvas>
+<div class="cursor-glow" id="cursor-glow"></div>
+<nav class="fixed top-0 left-0 right-0 z-50 px-6 py-4 flex justify-between items-center" style="background: rgba(5,5,5,0.7); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.03);" id="main-nav">
+  <a href="#" class="font-display text-lg font-bold tracking-tight text-white">L.</a>
+  <div class="hidden md:flex gap-8">
+    <a href="#typography" class="nav-link">字体设计</a>
+    <a href="#brands" class="nav-link">品牌设计</a>
+    <a href="#flash" class="nav-link">快闪策划</a>
+    <a href="#interaction" class="nav-link">交互设计</a>
+    <a href="#books" class="nav-link">书籍装帧</a>
+    <a href="#about" class="nav-link">关于</a>
+  </div>
+</nav>
+<section class="min-h-screen flex flex-col justify-center items-center px-6 relative z-10">
+  <div class="text-center max-w-5xl mx-auto">
+    <p class="hero-subtitle mb-6 fade-in">Visual Designer & Brand Creator</p>
+    <h1 class="hero-name font-art font-bold mb-8 fade-in">I'm Luca</h1>
+    <p class="text-gray-500 max-w-lg mx-auto text-base leading-relaxed mb-12 fade-in" style="animation-delay:0.4s; animation-fill-mode:forwards;">探索字体艺术与品牌视觉的无限可能<br>在东方美学与现代设计之间寻找独特语言</p>
+    <div class="fade-in" style="animation-delay:0.6s; animation-fill-mode:forwards;">
+      <a href="#typography" class="magnetic-btn" id="hero-btn">探索作品</a>
+    </div>
+  </div>
+  <div class="absolute bottom-10 left-1/2 -translate-x-1/2 scroll-indicator">
+    <svg width="20" height="30" viewBox="0 0 20 30" fill="none" stroke="currentColor" stroke-width="1.5" class="text-gray-600"><rect x="1" y="1" width="18" height="28" rx="9"/><line x1="10" y1="7" x2="10" y2="14"/></svg>
+  </div>
+</section>
+<section id="typography" class="py-32 px-6 md:px-12 lg:px-20 relative z-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-20 fade-in">
+      <div class="section-number mb-4">01 / TYPOGRAPHY</div>
+      <h2 class="section-title font-display font-bold text-white mb-6">字体设计与视觉艺术</h2>
+      <div class="accent-line accent-red mb-8"></div>
+      <p class="text-gray-400 max-w-2xl leading-relaxed text-lg">从香港街头的红底黑字到当代美术馆的品牌系统，从金属实验性书法到非遗文化的视觉转译。</p>
+    </div>
+    <div class="series-card series-card-red mb-16 fade-in">
+      <div class="flex flex-col lg:flex-row gap-10 mb-10">
+        <div class="lg:w-1/3">
+          <div class="section-number mb-3">01-A</div>
+          <h3 class="text-2xl font-display font-bold mb-4">长洲爱民体</h3>
+          <div class="accent-line accent-red mb-6"></div>
+          <div class="space-y-4 text-gray-400 text-sm leading-relaxed">
+            <p><strong class="text-white">设计思路：</strong>以香港长洲传统的红底黑字街头招牌为灵感，将地方性的民间书写语言提炼为系统化的字体设计。</p>
+            <p><strong class="text-white">设计来源：</strong>长洲是香港最具本土气息的离岛之一，岛上遍布手写招牌与祈福牌。</p>
+          </div>
+          <div class="flex gap-2 mt-6 flex-wrap"><span class="tag">字体实验</span><span class="tag">街头文化</span><span class="tag">香港</span></div>
+        </div>
+        <div class="lg:w-2/3"><div class="masonry-grid" id="cheungchau-grid"></div></div>
+      </div>
+    </div>
+    <div class="series-card series-card-gold mb-16 fade-in">
+      <div class="flex flex-col lg:flex-row gap-10 mb-10">
+        <div class="lg:w-1/3">
+          <div class="section-number mb-3">01-B</div>
+          <h3 class="text-2xl font-display font-bold mb-4">大愚美术馆</h3>
+          <div class="accent-line accent-gold mb-6"></div>
+          <div class="space-y-4 text-gray-400 text-sm leading-relaxed">
+            <p><strong class="text-white">设计思路：</strong>以"愚公移山"的典故为精神内核，将山石堆叠的形态抽象为几何化的视觉符号。</p>
+            <p><strong class="text-white">设计来源：</strong>大愚美术馆致力于当代东方美学的推广与传播。</p>
+          </div>
+          <div class="flex gap-2 mt-6 flex-wrap"><span class="tag">品牌VI</span><span class="tag">美术馆</span><span class="tag">东方哲学</span></div>
+        </div>
+        <div class="lg:w-2/3"><div class="masonry-grid" id="yugallery-grid"></div></div>
+      </div>
+    </div>
+    <div class="series-card series-card-silver mb-16 fade-in">
+      <div class="flex flex-col lg:flex-row gap-10 mb-10">
+        <div class="lg:w-1/3">
+          <div class="section-number mb-3">01-C</div>
+          <h3 class="text-2xl font-display font-bold mb-4">银光书法字体实验</h3>
+          <div class="accent-line accent-silver mb-6"></div>
+          <div class="space-y-4 text-gray-400 text-sm leading-relaxed">
+            <p><strong class="text-white">设计思路：</strong>将传统书法的笔墨气韵与数字时代的金属质感相结合，创造"液态金属书法"。</p>
+            <p><strong class="text-white">设计来源：</strong>灵感来源于错金银工艺与液态金属美学。</p>
+          </div>
+          <div class="flex gap-2 mt-6 flex-wrap"><span class="tag">字体实验</span><span class="tag">数字艺术</span><span class="tag">书法</span></div>
+        </div>
+        <div class="lg:w-2/3"><div class="masonry-grid" id="silverlight-grid"></div></div>
+      </div>
+    </div>
+    <div class="series-card mb-16 fade-in">
+      <div class="flex flex-col lg:flex-row gap-10 mb-10">
+        <div class="lg:w-1/3">
+          <div class="section-number mb-3">01-D</div>
+          <h3 class="text-2xl font-display font-bold mb-4">锡光织语</h3>
+          <p class="text-gray-500 text-sm mb-4">贵州剑河锡绣文化艺术展</p>
+          <div class="accent-line accent-gold mb-6"></div>
+          <div class="space-y-4 text-gray-400 text-sm leading-relaxed">
+            <p><strong class="text-white">设计思路：</strong>以贵州剑河苗族锡绣的纹样为视觉母题，将非遗工艺的几何图案转化为当代展览品牌的设计语言。</p>
+            <p><strong class="text-white">设计来源：</strong>锡绣是苗族独有的刺绣技艺，以金属锡丝替代绣线。</p>
+          </div>
+          <div class="flex gap-2 mt-6 flex-wrap"><span class="tag">展览设计</span><span class="tag">非遗文化</span><span class="tag">苗族</span></div>
+        </div>
+        <div class="lg:w-2/3"><div class="masonry-grid" id="tinembroidery-grid"></div></div>
+      </div>
+    </div>
+    <div class="series-card series-card-gold fade-in">
+      <div class="flex flex-col lg:flex-row gap-10 mb-10">
+        <div class="lg:w-1/3">
+          <div class="section-number mb-3">01-E</div>
+          <h3 class="text-2xl font-display font-bold mb-4">黄山山中人</h3>
+          <p class="text-gray-500 text-sm mb-4">黄宾虹系列展</p>
+          <div class="accent-line accent-gold mb-6"></div>
+          <div class="space-y-4 text-gray-400 text-sm leading-relaxed">
+            <p><strong class="text-white">设计思路：</strong>以黄宾虹"黑、密、厚、重"的笔墨风格为设计基调，将传统水墨画的留白与当代版式的网格系统相融合。</p>
+            <p><strong class="text-white">设计来源：</strong>黄宾虹是现代中国画坛的巨匠，其山水画以积墨法著称。</p>
+          </div>
+          <div class="flex gap-2 mt-6 flex-wrap"><span class="tag">展览设计</span><span class="tag">水墨</span><span class="tag">中国美术馆</span></div>
+        </div>
+        <div class="lg:w-2/3"><div class="masonry-grid" id="huangshan-grid"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="brands" class="py-32 px-6 md:px-12 lg:px-20 relative z-10" style="background: linear-gradient(to bottom, transparent, rgba(255,107,157,0.02), rgba(74,144,226,0.02), transparent);">
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-20 fade-in">
+      <div class="section-number mb-4">02 / BRANDING</div>
+      <h2 class="section-title font-display font-bold text-white mb-6">品牌视觉设计</h2>
+      <div class="accent-line accent-pink mb-8"></div>
+      <p class="text-gray-400 max-w-2xl leading-relaxed text-lg">从概念到落地的全案品牌设计，涵盖IP形象、视觉识别系统、包装设计与空间视觉。</p>
+    </div>
+    <div class="mb-24 fade-in">
+      <div class="flex items-start gap-6 mb-12">
+        <div>
+          <div class="section-number mb-3">02-A</div>
+          <h3 class="text-2xl font-display font-bold mb-2">Sleepy Bun Bakery</h3>
+          <p class="text-gray-500 text-sm mb-4">眠兔面包店 — 烘焙品牌全案设计</p>
+          <div class="accent-line accent-pink mb-6"></div>
+          <p class="text-gray-400 max-w-xl text-sm leading-relaxed">以粉色为主调的温暖烘焙品牌，打造黑兔IP形象"眠兔"。</p>
+        </div>
+      </div>
+      <div class="masonry-grid" id="bakery-grid"></div>
+    </div>
+    <div class="fade-in">
+      <div class="flex items-start gap-6 mb-12">
+        <div>
+          <div class="section-number mb-3">02-B</div>
+          <h3 class="text-2xl font-display font-bold mb-2">ICECORE Coffee</h3>
+          <p class="text-gray-500 text-sm mb-4">冰屿咖啡 — 咖啡品牌全案设计</p>
+          <div class="accent-line accent-blue mb-6"></div>
+          <p class="text-gray-400 max-w-xl text-sm leading-relaxed">以冰川与企鹅为灵感核心的咖啡品牌，蓝白配色传递清凉与纯净。</p>
+        </div>
+      </div>
+      <div class="masonry-grid" id="coffee-grid"></div>
+    </div>
+  </div>
+</section>
+<section id="flash" class="py-32 px-6 md:px-12 lg:px-20 relative z-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-20 fade-in">
+      <div class="section-number mb-4">03 / FLASH EVENT</div>
+      <h2 class="section-title font-display font-bold text-white mb-6">快闪活动策划</h2>
+      <div class="accent-line accent-green mb-8"></div>
+      <p class="text-gray-400 max-w-2xl leading-relaxed text-lg">从空间规划到视觉落地，将品牌DNA转化为可体验的快闪场景。</p>
+    </div>
+    <div class="fade-in">
+      <div class="flex items-start gap-6 mb-12">
+        <div>
+          <div class="section-number mb-3">03-A</div>
+          <h3 class="text-2xl font-display font-bold mb-2">Crocs 洞洞鞋快闪方案</h3>
+          <p class="text-gray-500 text-sm mb-4">成都SKP · 快闪空间策划与设计</p>
+          <div class="accent-line accent-green mb-6"></div>
+          <p class="text-gray-400 max-w-xl text-sm leading-relaxed">以Crocs经典洞洞鞋为空间原型，打造巨型鞋盒造型的沉浸式快闪体验空间。</p>
+        </div>
+      </div>
+      <div class="mb-8 relative overflow-hidden rounded-lg border border-white/5">
+        <div class="masonry-grid" id="flash-grid" style="column-count: 2;"></div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
+        <div class="p-4 rounded-lg border border-white/5 bg-white/[0.02] text-center"><div class="text-2xl mb-2"></div><p class="text-sm text-gray-300 font-medium">品牌入口区</p><p class="text-xs text-gray-500 mt-1">巨型鞋盒造型入口</p></div>
+        <div class="p-4 rounded-lg border border-white/5 bg-white/[0.02] text-center"><div class="text-2xl mb-2"></div><p class="text-sm text-gray-300 font-medium">定制体验区</p><p class="text-xs text-gray-500 mt-1">DIY个性化定制</p></div>
+        <div class="p-4 rounded-lg border border-white/5 bg-white/[0.02] text-center"><div class="text-2xl mb-2"></div><p class="text-sm text-gray-300 font-medium">互动拍照区</p><p class="text-xs text-gray-500 mt-1">沉浸式打卡场景</p></div>
+        <div class="p-4 rounded-lg border border-white/5 bg-white/[0.02] text-center"><div class="text-2xl mb-2"></div><p class="text-sm text-gray-300 font-medium">游戏互动区</p><p class="text-xs text-gray-500 mt-1">趣味互动装置</p></div>
+        <div class="p-4 rounded-lg border border-white/5 bg-white/[0.02] text-center"><div class="text-2xl mb-2"></div><p class="text-sm text-gray-300 font-medium">产品展示区</p><p class="text-xs text-gray-500 mt-1">全系列产品陈列</p></div>
+        <div class="p-4 rounded-lg border border-white/5 bg-white/[0.02] text-center"><div class="text-2xl mb-2">☕</div><p class="text-sm text-gray-300 font-medium">休憩交流区</p><p class="text-xs text-gray-500 mt-1">舒适社交空间</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="interaction" class="py-32 px-6 md:px-12 lg:px-20 relative z-10" style="background: linear-gradient(to bottom, transparent, rgba(139,195,74,0.02), rgba(201,169,110,0.02), transparent);">
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-20 fade-in">
+      <div class="section-number mb-4">04 / INTERACTION</div>
+      <h2 class="section-title font-display font-bold text-white mb-6">交互设计</h2>
+      <div class="accent-line accent-green mb-8"></div>
+      <p class="text-gray-400 max-w-2xl leading-relaxed text-lg">在数字时代重新诠释传统工艺。通过Arduino、TouchDesigner等交互技术，探索非物质文化遗产的数字化表达。</p>
+    </div>
+    <div class="series-card mb-16 fade-in">
+      <div class="flex flex-col lg:flex-row gap-10 mb-10">
+        <div class="lg:w-1/3">
+          <div class="section-number mb-3">04-A</div>
+          <h3 class="text-2xl font-display font-bold mb-4">工作流程</h3>
+          <div class="accent-line accent-green mb-6"></div>
+          <div class="space-y-4 text-gray-400 text-sm leading-relaxed">
+            <p><strong class="text-white">代码识别：</strong>通过语音传感器识别用户的中文语音输入，传输至DeepSeek进行翻译与关键词提炼。</p>
+            <p><strong class="text-white">AI建模：</strong>关键词传输至Tripo AI平台生成3D陶瓷模型。</p>
+            <p><strong class="text-white">SOP映射：</strong>Arduino代码写入并代入SOP，在TouchDesigner中以3D形式呈现陶瓷主题。</p>
+          </div>
+          <div class="flex gap-2 mt-6 flex-wrap"><span class="tag" style="border-color: rgba(139,195,74,0.3); color: #8bc34a;">Arduino</span><span class="tag" style="border-color: rgba(139,195,74,0.3); color: #8bc34a;">TouchDesigner</span><span class="tag" style="border-color: rgba(201,169,110,0.3); color: #c9a96e;">Tripo AI</span><span class="tag" style="border-color: rgba(201,169,110,0.3); color: #c9a96e;">DeepSeek</span></div>
+        </div>
+        <div class="lg:w-2/3"><div class="masonry-grid-large" id="interaction-grid"></div></div>
+      </div>
+    </div>
+    <div class="series-card mb-16 fade-in">
+      <div class="flex flex-col lg:flex-row gap-10 mb-10">
+        <div class="lg:w-1/3">
+          <div class="section-number mb-3">04-B</div>
+          <h3 class="text-2xl font-display font-bold mb-4">操作区域</h3>
+          <div class="accent-line accent-green mb-6"></div>
+          <div class="space-y-4 text-gray-400 text-sm leading-relaxed">
+            <p><strong class="text-white">Point CHOP：</strong>输入几何数据到TouchDesigner的组件，驱动Quangle图案粒子的最终效果。</p>
+            <p><strong class="text-white">SOP：</strong>构建表面的材料组件，包含3D模型和纹理数据。</p>
+            <p><strong class="text-white">Blank COMP：</strong>唯一组件类型，用于创建新组件或导入外部组件库。</p>
+          </div>
+          <div class="flex gap-2 mt-6 flex-wrap"><span class="tag" style="border-color: rgba(74,144,226,0.3); color: #4a90e2;">Point CHOP</span><span class="tag" style="border-color: rgba(74,144,226,0.3); color: #4a90e2;">SOP</span><span class="tag" style="border-color: rgba(74,144,226,0.3); color: #4a90e2;">Blank COMP</span></div>
+        </div>
+        <div class="lg:w-2/3"><div class="masonry-grid-large" id="interaction-grid2"></div></div>
+      </div>
+    </div>
+    <div class="series-card mb-16 fade-in">
+      <div class="flex flex-col lg:flex-row gap-10 mb-10">
+        <div class="lg:w-1/3">
+          <div class="section-number mb-3">04-C</div>
+          <h3 class="text-2xl font-display font-bold mb-4">传感器交互</h3>
+          <div class="accent-line accent-green mb-6"></div>
+          <div class="space-y-4 text-gray-400 text-sm leading-relaxed">
+            <p><strong class="text-white">超声波传感器：</strong>当手靠近传感器时，粒子发射速率加快且颜色变为红色。</p>
+            <p><strong class="text-white">粒子驱动：</strong>粒子运动由传感器数据驱动，实现动态交互效果。</p>
+            <p><strong class="text-white">Arduino连接：</strong>UNO开发板与超声波传感器连接，构建完整的物联网交互系统。</p>
+          </div>
+          <div class="flex gap-2 mt-6 flex-wrap"><span class="tag" style="border-color: rgba(139,195,74,0.3); color: #8bc34a;">超声波</span><span class="tag" style="border-color: rgba(139,195,74,0.3); color: #8bc34a;">粒子系统</span><span class="tag" style="border-color: rgba(139,195,74,0.3); color: #8bc34a;">动态反馈</span></div>
+        </div>
+        <div class="lg:w-2/3"><div class="masonry-grid-large" id="interaction-grid3"></div></div>
+      </div>
+    </div>
+    <div class="series-card fade-in">
+      <div class="flex flex-col lg:flex-row gap-10 mb-10">
+        <div class="lg:w-1/3">
+          <div class="section-number mb-3">04-D</div>
+          <h3 class="text-2xl font-display font-bold mb-4">广彩瓷展示</h3>
+          <div class="accent-line accent-gold mb-6"></div>
+          <div class="space-y-4 text-gray-400 text-sm leading-relaxed">
+            <p><strong class="text-white">清代广彩大碗：</strong>传统广彩瓷的经典器型，以繁复的纹样和绚丽的色彩著称。</p>
+            <p><strong class="text-white">清光绪广彩开光人物花鸟瓷盘：</strong>融合中西绘画技法，展现清代外销瓷的艺术成就。</p>
+            <p><strong class="text-white">清广彩蝴蝶纹盘：</strong>以蝴蝶为主题，体现广彩瓷对自然意象的细腻表现。</p>
+            <p><strong class="text-white">清金地球牡丹广彩瓷盘：</strong>金色地球与牡丹花结合，象征中西文化的交融。</p>
+          </div>
+          <div class="flex gap-2 mt-6 flex-wrap"><span class="tag" style="border-color: rgba(201,169,110,0.3); color: #c9a96e;">清代</span><span class="tag" style="border-color: rgba(201,169,110,0.3); color: #c9a96e;">广彩瓷</span><span class="tag" style="border-color: rgba(201,169,110,0.3); color: #c9a96e;">外销瓷</span></div>
+        </div>
+        <div class="lg:w-2/3"><div class="masonry-grid-large" id="interaction-grid4"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="books" class="py-32 px-6 md:px-12 lg:px-20 relative z-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-20 fade-in">
+      <div class="section-number mb-4">05 / BOOK DESIGN</div>
+      <h2 class="section-title font-display font-bold text-white mb-6">书籍装帧设计</h2>
+      <div class="accent-line accent-gold mb-8"></div>
+      <p class="text-gray-400 max-w-2xl leading-relaxed text-lg">从内容到形式的完整书籍设计。将文本的内在气质转化为视觉语言，在纸张与墨香之间构建阅读的美学体验。</p>
+    </div>
+    <div class="fade-in">
+      <div class="flex items-start gap-6 mb-12">
+        <div>
+          <div class="section-number mb-3">05-A</div>
+          <h3 class="text-2xl font-display font-bold mb-2">《一梦漫言》</h3>
+          <p class="text-gray-500 text-sm mb-4">古籍装帧设计</p>
+          <div class="accent-line accent-gold mb-6"></div>
+          <p class="text-gray-400 max-w-xl text-sm leading-relaxed">以古典文学的气韵为设计基调，探索传统书籍装帧艺术在当代的延续。</p>
+        </div>
+      </div>
+      <div class="masonry-grid-small" id="book-grid"></div>
+    </div>
+  </div>
+</section>
+<section id="about" class="py-32 px-6 md:px-12 lg:px-20 relative z-10" style="border-top: 1px solid rgba(255,255,255,0.04);">
+  <div class="max-w-5xl mx-auto">
+    <div class="grid lg:grid-cols-2 gap-16">
+      <div class="fade-in">
+        <p class="section-number mb-6">ABOUT</p>
+        <h2 class="text-3xl md:text-4xl font-display font-bold mb-6">关于我</h2>
+        <p class="text-gray-400 leading-relaxed mb-8">我是Luca，一名专注于品牌视觉识别、字体设计与文化展览策划的设计师。在传统文化与现代审美之间寻找独特的视觉语言，从概念到落地，每一个项目都是对设计可能性的探索。相信好的设计应该既有文化深度，又能与当代观众产生共鸣。</p>
+        <div class="flex gap-3 flex-wrap mb-10">
+          <span class="tag">品牌设计</span><span class="tag">字体设计</span><span class="tag">VI系统</span><span class="tag">展览策划</span><span class="tag">IP形象</span><span class="tag">包装设计</span><span class="tag">空间视觉</span><span class="tag">快闪策划</span><span class="tag">交互设计</span><span class="tag">书籍装帧</span>
+        </div>
+        <a href="mailto:16600208184@163.com" class="magnetic-btn">联系合作</a>
+      </div>
+      <div class="fade-in">
+        <h3 class="text-xl font-bold mb-8 text-white">个人简历</h3>
+        <div class="space-y-8">
+          <div>
+            <h4 class="text-sm font-bold text-gray-300 mb-3 uppercase tracking-wider">教育背景</h4>
+            <div class="space-y-3">
+              <div class="p-4 rounded-lg border border-white/5 bg-white/[0.01]"><div class="flex justify-between items-start mb-1"><span class="text-white font-medium">南开大学</span><span class="text-gray-500 text-xs">本科</span></div><p class="text-gray-400 text-sm">视觉传达设计专业</p></div>
+              <div class="p-4 rounded-lg border border-white/5 bg-white/[0.01]"><div class="flex justify-between items-start mb-1"><span class="text-white font-medium">香港岭南大学</span><span class="text-gray-500 text-xs">硕士</span></div><p class="text-gray-400 text-sm">艺术与文化遗产管理专业</p></div>
+            </div>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-gray-300 mb-3 uppercase tracking-wider">专业技能</h4>
+            <div class="flex flex-wrap gap-2">
+              <span class="tag">品牌视觉识别</span><span class="tag">字体设计</span><span class="tag">展览策划</span><span class="tag">IP形象设计</span><span class="tag">包装设计</span><span class="tag">空间导视</span><span class="tag">动态图形</span><span class="tag">快闪策划</span>
+            </div>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-gray-300 mb-3 uppercase tracking-wider">获奖与荣誉</h4>
+            <div class="space-y-2 text-sm text-gray-400">
+              <p>靳强设计奖 ｜ 2018</p>
+              <p>GDC 设计奖 ｜ 2021</p>
+              <p>Hiiibrand Awards ｜ 2020</p>
+              <p>乡村美学顾问（河南安阳） ｜ 2024</p>
+              <p>全国大学生广告艺术大赛 ｜ 2020</p>
+              <p>白金创意国际大学生平面设计大赛 ｜ 2019</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<footer class="py-12 px-6 text-center relative z-10" style="border-top: 1px solid rgba(255,255,255,0.04);">
+  <p class="text-gray-600 text-xs tracking-wider">I'M LUCA 2025. CRAFTED WITH PASSION.</p>
+</footer>
+<div class="lightbox" id="lightbox"><button class="lightbox-close" id="lightbox-close">&times;</button><img src="" alt="Preview" id="lightbox-img"></div>
+<script src="images.js"></script>
+<script>
+(function() {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let mouse = { x: null, y: null, radius: 150 };
+  let w, h;
+  function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', e => { mouse.x = e.x; mouse.y = e.y; const glow = document.getElementById('cursor-glow'); glow.style.left = e.clientX + 'px'; glow.style.top = e.clientY + 'px'; });
+  window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+  class Particle { constructor() { this.x = Math.random() * w; this.y = Math.random() * h; this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 0.5) * 0.5; this.size = Math.random() * 2 + 0.5; } update() { if (mouse.x != null) { let dx = mouse.x - this.x; let dy = mouse.y - this.y; let distance = Math.sqrt(dx*dx + dy*dy); if (distance < mouse.radius) { const force = (mouse.radius - distance) / mouse.radius; const dirX = dx / distance; const dirY = dy / distance; this.x -= dirX * force * 2; this.y -= dirY * force * 2; } } this.x += this.vx; this.y += this.vy; if (this.x < 0 || this.x > w) this.vx *= -1; if (this.y < 0 || this.y > h) this.vy *= -1; } draw() { const hue = 220 + Math.sin(this.x / 100) * 20; ctx.fillStyle = `hsla(${hue}, 10%, 60%, 0.5)`; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.closePath(); ctx.fill(); } }
+  function initParticles() { particles = []; const count = Math.min(180, (w * h) / 8000); for (let i = 0; i < count; i++) particles.push(new Particle()); }
+  initParticles();
+  function animateParticles() { ctx.clearRect(0, 0, w, h); const time = Date.now() * 0.001; for (let i = 0; i < particles.length; i++) { particles[i].update(); particles[i].draw(); for (let j = i; j < particles.length; j++) { let dx = particles[i].x - particles[j].x; let dy = particles[i].y - particles[j].y; let distance = Math.sqrt(dx*dx + dy*dy); if (distance < 140) { const pulse = Math.sin(time * 2 + i * 0.1) * 0.5 + 0.5; const alpha = (0.2 - distance/700) * (0.7 + pulse * 0.3); ctx.beginPath(); ctx.strokeStyle = `hsla(220, 15%, 50%, ${alpha})`; ctx.lineWidth = 0.6; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke(); } } } requestAnimationFrame(animateParticles); }
+  animateParticles();
+  function createMasonryItem(src) { const div = document.createElement('div'); div.className = 'masonry-item'; const img = document.createElement('img'); img.alt = 'Design work'; img.loading = 'lazy'; img.src = encodeURI(src); img.onerror = function() { div.style.display = 'none'; }; img.onload = function() { img.classList.add('loaded'); }; div.appendChild(img); div.addEventListener('click', () => openLightbox(src)); return div; }
+  function renderMasonry(id, images) { const grid = document.getElementById(id); if (!grid || !images) return; images.forEach((src, i) => { const item = createMasonryItem(src); item.style.opacity = '0'; item.style.transform = 'translateY(20px)'; item.style.transition = `opacity 0.6s ease ${i*0.08}s, transform 0.6s ease ${i*0.08}s`; grid.appendChild(item); setTimeout(() => { item.style.opacity = '1'; item.style.transform = 'translateY(0)'; }, 100); }); }
+  if (typeof portfolioData !== 'undefined') { if (portfolioData.typography) { renderMasonry('cheungchau-grid', portfolioData.typography.cheungchau); renderMasonry('yugallery-grid', portfolioData.typography.yugallery); renderMasonry('silverlight-grid', portfolioData.typography.silverlight); renderMasonry('tinembroidery-grid', portfolioData.typography.tinembroidery); renderMasonry('huangshan-grid', portfolioData.typography.huangshan); } renderMasonry('bakery-grid', portfolioData.bakery); renderMasonry('coffee-grid', portfolioData.coffee); renderMasonry('flash-grid', portfolioData.flash); renderMasonry('interaction-grid', portfolioData.interaction); renderMasonry('interaction-grid2', portfolioData.interaction2); renderMasonry('interaction-grid3', portfolioData.interaction3); renderMasonry('interaction-grid4', portfolioData.interaction4); renderMasonry('book-grid', portfolioData.books); }
+  const lightbox = document.getElementById('lightbox'); const lightboxImg = document.getElementById('lightbox-img'); const lightboxClose = document.getElementById('lightbox-close');
+  function openLightbox(src) { lightboxImg.src = encodeURI(src); lightbox.classList.add('active'); document.body.style.overflow = 'hidden'; }
+  function closeLightbox() { lightbox.classList.remove('active'); document.body.style.overflow = ''; }
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+  const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); }); }, { threshold: 0.08 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  const sections = ['typography', 'brands', 'flash', 'interaction', 'books', 'about'];
+  const navLinks = document.querySelectorAll('.nav-link');
+  window.addEventListener('scroll', () => { let current = ''; sections.forEach(id => { const section = document.getElementById(id); if (section && window.scrollY >= section.offsetTop - 250) current = id; }); navLinks.forEach(link => { link.classList.remove('active'); if (link.getAttribute('href') === '#' + current) link.classList.add('active'); }); });
+  const magBtn = document.getElementById('hero-btn');
+  if (magBtn) { magBtn.addEventListener('mousemove', e => { const rect = magBtn.getBoundingClientRect(); const x = e.clientX - rect.left - rect.width/2; const y = e.clientY - rect.top - rect.height/2; magBtn.style.transform = `translate(${x*0.3}px, ${y*0.3}px)`; }); magBtn.addEventListener('mouseleave', () => { magBtn.style.transform = 'translate(0,0)'; }); }
+})();
+</script>
+</body>
+</html>
